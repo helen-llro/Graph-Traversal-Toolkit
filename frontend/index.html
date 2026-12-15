@@ -1,40 +1,54 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mô phỏng thuật toán Đồ thị (DFS & BFS)</title>
-    <!-- Liên kết tới file CSS -->
     <link rel="stylesheet" href="./css/style.css">
 </head>
-
 <body>
 
-    <div class="container">
-        <h2>Cấu Hình Đồ Thị</h2>
+    <div class="main-wrapper">
+        <!-- Cột trái: Cấu hình đầu vào (Giữ nguyên từ hôm qua) -->
+        <div class="panel control-panel">
+            <h2>Cấu Hình Đồ Thị</h2>
 
+            <div class="form-group">
+                <label for="vertex-count">Số lượng đỉnh (V):</label>
+                <input type="number" id="vertex-count" min="1" placeholder="Ví dụ: 5">
+            </div>
 
-        <div class="form-group">
-            <label for="vertex-count">Số lượng đỉnh (V):</label>
-            <input type="number" id="vertex-count" min="1" placeholder="Ví dụ: 5">
+            <div class="form-group">
+                <label for="edge-list">Danh sách cạnh (u v):</label>
+                <textarea id="edge-list" placeholder="Nhập mỗi cạnh một dòng, ví dụ:&#10;1 2&#10;1 3&#10;2 4&#10;3 5"></textarea>
+                <div class="hint">* Mỗi dòng gồm 2 đỉnh cách nhau bởi dấu cách.</div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-dfs" id="btn-dfs">Chạy DFS</button>
+                <button type="button" class="btn-bfs" id="btn-bfs">Chạy BFS</button>
+            </div>
         </div>
 
-        <!-- 2. Khu vực nhập danh sách cạnh -->
-        <div class="form-group">
-            <label for="edge-list">Danh sách cạnh (u v):</label>
-            <textarea id="edge-list"
-                placeholder="Nhập mỗi cạnh một dòng, ví dụ:&#10;1 2&#10;1 3&#10;2 4&#10;3 5"></textarea>
-            <div class="hint">* Mỗi dòng gồm 2 đỉnh cách nhau bởi dấu cách.</div>
-        </div>
+        <!-- Cột phải: Hiển thị đồ thị & Thứ tự duyệt -->
+        <div class="panel display-panel">
+            <!-- 1. Khu vực hiển thị đồ thị -->
+            <div class="graph-section">
+                <h2>Biểu Diễn Đồ Thị</h2>
+                <div class="canvas-container">
+                    <canvas id="graph-canvas"></canvas>
+                </div>
+            </div>
 
-        <!-- 3. Nút lựa chọn DFS và BFS -->
-        <div class="button-group">
-            <button type="button" class="btn-dfs" id="btn-dfs">Chạy DFS</button>
-            <button type="button" class="btn-bfs" id="btn-bfs">Chạy BFS</button>
+            <!-- 2. Khu vực hiển thị thứ tự duyệt -->
+            <div class="traversal-section">
+                <label>Thứ tự duyệt:</label>
+                <div id="traversal-output" class="traversal-box">
+                    <span class="placeholder-text">Chưa có dữ liệu. Nhấn Chạy DFS hoặc BFS để xem kết quả...</span>
+                </div>
+            </div>
         </div>
     </div>
 
 </body>
-
 </html>
