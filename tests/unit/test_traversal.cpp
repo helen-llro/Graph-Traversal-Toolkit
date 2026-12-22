@@ -122,18 +122,102 @@ void TestBarabasiAlbertGenerator() {
     }
 }
 
+
+void CheckSimpleUndirectedGraph(const gtt::Graph& graph,
+                                const std::string& label) {
+    int degreeSum = 0;
+
+    for (int vertex = 0; vertex < graph.VertexCount(); ++vertex) {
+        const auto& neighbors = graph.Neighbors(vertex);
+
+        std::set<int> uniqueNeighbors(
+            neighbors.begin(), neighbors.end());
+
+        Check(uniqueNeighbors.size() == neighbors.size(),
+              label + ": duplicate edge detected.");
+
+        Check(uniqueNeighbors.count(vertex) == 0,
+              label + ": self-loop detected.");
+
+        degreeSum += static_cast<int>(neighbors.size());
+
+        for (int neighbor : neighbors) {
+            Check(graph.IsValidVertex(neighbor),
+                  label + ": invalid neighbor.");
+
+            const auto& reverse = graph.Neighbors(neighbor);
+
+            Check(std::find(reverse.begin(), reverse.end(), vertex)
+                      != reverse.end(),
+                  label + ": adjacency is not symmetric.");
+        }
+    }
+
+    Check(degreeSum == 2 * graph.EdgeCount(),
+          label + ": sum of degrees must equal 2E.");
+}
+
+void TestGeneratorInvariantsOn1000Graphs() {
+    constexpr int sampleCount = 1000;
+
+    // Test 1000 Erdos-Renyi graphs.
+    for (int i = 0; i < sampleCount; ++i) {
+        const double p = 0.05 + 0.40 * (i % 20) / 19.0;
+
+        const auto graph =
+            gtt::generators::GenerateErdosRenyi(
+                30, p, static_cast<std::uint32_t>(10000 + i));
+
+        Check(graph.VertexCount() == 30,
+              "ER: incorrect vertex count.");
+
+        CheckSimpleUndirectedGraph(
+            graph, "ER graph " + std::to_string(i));
+    }
+
+    // Test 1000 Barabasi-Albert graphs.
+    for (int i = 0; i < sampleCount; ++i) {
+        constexpr int n = 40;
+        constexpr int m0 = 4;
+        constexpr int m = 2;
+
+        const auto graph =
+            gtt::generators::GenerateBarabasiAlbert(
+                n, m0, m, static_cast<std::uint32_t>(20000 + i));
+
+        const int expectedEdges =
+            m0 * (m0 - 1) / 2 + (n - m0) * m;
+
+        Check(graph.VertexCount() == n,
+              "BA: incorrect vertex count.");
+
+        Check(graph.EdgeCount() == expectedEdges,
+              "BA: incorrect edge count.");
+
+        CheckSimpleUndirectedGraph(
+            graph, "BA graph " + std::to_string(i));
+
+        const auto bfs = gtt::BreadthFirstSearch(graph, 0);
+
+        Check(bfs.VisitedCount() == n,
+              "BA: graph must be connected.");
+    }
+}
+
 } // namespace
 
 int main() {
-    const std::vector<std::pair<std::string, void (*)()>> tests = {
-        {"Graph basics", TestGraphBasics},
-        {"Directed graph", TestDirectedGraph},
-        {"DFS/BFS order and metadata", TestTraversalOrderAndMetadata},
-        {"Disconnected graph and cycle", TestDisconnectedGraphAndCycle},
-        {"Invalid inputs", TestInvalidInputs},
-        {"Erdos-Renyi generator smoke test", TestErdosRenyiGenerator},
-        {"Barabasi-Albert generator smoke test", TestBarabasiAlbertGenerator}
-    };
+    
+const std::vector<std::pair<std::string, void (*)()>> tests = {
+    {"Graph basics", TestGraphBasics},
+    {"Directed graph", TestDirectedGraph},
+    {"DFS/BFS order and metadata", TestTraversalOrderAndMetadata},
+    {"Disconnected graph and cycle", TestDisconnectedGraphAndCycle},
+    {"Invalid inputs", TestInvalidInputs},
+    {"Erdos-Renyi generator smoke test", TestErdosRenyiGenerator},
+    {"Barabasi-Albert generator smoke test", TestBarabasiAlbertGenerator},
+    {"Generator invariants on 1000 ER + 1000 BA graphs",TestGeneratorInvariantsOn1000Graphs}
+};
 
     int failed = 0;
     for (const auto& test : tests) {
