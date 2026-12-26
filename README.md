@@ -1,27 +1,56 @@
-# Graph Traversal Toolkit – Week 2 starter
+# Graph Traversal Toolkit — C++17 Backend & Web Visualizer
 
-## Included work
+Ứng dụng trực quan hóa thuật toán **Depth-First Search (DFS)** và **Breadth-First Search (BFS)** với toàn bộ phần thực thi thuật toán chạy bằng **C++17** thông qua cầu nối HTTP **Python 3**.
 
-- `Graph`: unweighted adjacency-list graph, undirected by default, optional directed mode.
-- `DepthFirstSearch`: iterative DFS using explicit stack frames to preserve recursive neighbor order.
-- `BreadthFirstSearch`: BFS using `std::queue`.
-- Both traversals return order, parent, and depth. Unreachable vertices keep parent/depth = -1.
-- Initial Erdos–Renyi G(n,p) and Barabasi–Albert generator implementations are included as Week 2 starting points. Week 3 must add statistical validation and 1,000-graph invariant tests.
-- CMake builds a core library, demo executable, and CTest test target.
+## Luồng xử lý
 
-## Build, run and test
+`Browser (frontend/js/app.js)` → `POST http://127.0.0.1:8000/api/traverse` → `backend/server.py` → `build/graph_traversal_toolkit.exe --api` → `gtt::DepthFirstSearch` / `gtt::BreadthFirstSearch` → JSON → Giao diện.
 
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build -j
-./build/graph_traversal_toolkit
+- Python chỉ làm HTTP bridge và xác thực dữ liệu đầu vào.
+- Không có thuật toán DFS/BFS giả lập bằng JavaScript ở Frontend.
+- Endpoint `GET /health` kiểm tra thực tế binary C++ bằng lệnh `--api` trước khi báo **Backend Online**.
+
+## Cách chạy trên Windows PowerShell
+
+Mở PowerShell tại thư mục gốc `C:\DSA\Graph-Traversal-Toolkit`:
+
+### 1. Build và chạy Unit Tests (CMake + Ninja)
+
+```powershell
+if (Test-Path build) { Remove-Item -Recurse -Force build }
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-## Complexity
+### 2. Chạy Python API Bridge (Terminal 1)
 
-With adjacency lists, DFS and BFS each take O(V + E) time and O(V) auxiliary traversal space (excluding the graph storage). `Graph::AddEdge` uses an adjacency vector to preserve insertion order and a hash set for average O(1) duplicate detection.
+```powershell
+python backend/server.py
+```
 
-## Important continuation note
+*(Nếu máy chưa thêm Python vào PATH hoặc trỏ vào Microsoft Store alias, dùng đường dẫn đầy đủ:)*
 
-This package is a new Week 2 implementation, not a verified copy of the Round 1 baseline. Before submission, the team must obtain the original DFS/BFS source and commit/repository reference from the Round 1 team (MSSV 25110025 and 25110039), compare the bug fix, and document whether/how that baseline is migrated into this repository.
+```powershell
+& "C:\Users\luuba\AppData\Local\Programs\Python\Python311\python.exe" backend/server.py
+```
+
+Kiểm tra trạng thái API: `http://127.0.0.1:8000/health`
+
+### 3. Mở Frontend (Terminal 2)
+
+```powershell
+python -m http.server 5500 --bind 127.0.0.1 --directory frontend
+```
+
+Sau đó mở trình duyệt tại `http://127.0.0.1:5500` (hoặc dùng **Open with Live Server** trên `frontend/index.html` trong VS Code).
+
+## Tính năng chính
+
+- DFS và BFS thực thi bằng C++17 trên đồ thị **vô hướng** và **có hướng**.
+- Chọn **đỉnh bắt đầu** tùy ý và chuyển đổi đánh số **0-based (0..V-1)** / **1-based (1..V)**.
+- Hỗ trợ đồ thị không liên thông, chu trình, cạnh ngược hai chiều (có hướng) và self-loop đơn.
+- Đồ thị mẫu có sẵn: Cây 6 đỉnh, Có chu trình, Không liên thông, Có hướng.
+- Bảng chi tiết **Parent**, **Depth**, trạng thái thăm và thứ tự duyệt của từng đỉnh.
+- Điều khiển animation: Phát / Tạm dừng, Bước trước / Bước tiếp, thanh kéo, tốc độ và nhấn chip đỉnh để nhảy bước.
+- Giữ nguyên bộ sinh đồ thị ngẫu nhiên **Erdos-Renyi** và **Barabasi-Albert** trong thư viện C++ (`gtt_core`).
