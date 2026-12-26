@@ -1,54 +1,224 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mô phỏng thuật toán Đồ thị (DFS & BFS)</title>
-    <link rel="stylesheet" href="./css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Traversal Toolkit | DFS &amp; BFS</title>
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="12" r="2.5"></circle>
+            <circle cx="18" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="18" r="2.5"></circle>
+            <line x1="8.3" y1="10.9" x2="15.7" y2="7.1"></line>
+            <line x1="8.3" y1="13.1" x2="15.7" y2="16.9"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Graph Traversal Toolkit</h1>
+          <p class="brand-subtitle">Trực quan hóa thuật toán DFS &amp; BFS thực thi bằng C++17 Backend</p>
+        </div>
+      </div>
 
-    <div class="main-wrapper">
-        <!-- Cột trái: Cấu hình đầu vào (Giữ nguyên từ hôm qua) -->
-        <div class="panel control-panel">
-            <h2>Cấu Hình Đồ Thị</h2>
+      <button type="button" id="backend-status" class="status-badge status-checking" title="Nhấn để kiểm tra lại kết nối Backend">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="backend-status-text">Đang kiểm tra Backend…</span>
+      </button>
+    </header>
 
-            <div class="form-group">
-                <label for="vertex-count">Số lượng đỉnh (V):</label>
-                <input type="number" id="vertex-count" min="1" placeholder="Ví dụ: 5">
-            </div>
-
-            <div class="form-group">
-                <label for="edge-list">Danh sách cạnh (u v):</label>
-                <textarea id="edge-list" placeholder="Nhập mỗi cạnh một dòng, ví dụ:&#10;1 2&#10;1 3&#10;2 4&#10;3 5"></textarea>
-                <div class="hint">* Mỗi dòng gồm 2 đỉnh cách nhau bởi dấu cách.</div>
-            </div>
-
-            <div class="button-group">
-                <button type="button" class="btn-dfs" id="btn-dfs">Chạy DFS</button>
-                <button type="button" class="btn-bfs" id="btn-bfs">Chạy BFS</button>
-            </div>
+    <main class="workspace">
+      <!-- Left Sidebar: Configuration & Algorithm Controls -->
+      <aside class="panel control-panel" aria-label="Cấu hình đồ thị và thuật toán">
+        <div class="panel-header">
+          <h2>Cấu hình đồ thị</h2>
+          <span id="graph-meta-badge" class="meta-pill">6 đỉnh · 5 cạnh</span>
         </div>
 
-        <!-- Cột phải: Hiển thị đồ thị & Thứ tự duyệt -->
-        <div class="panel display-panel">
-            <!-- 1. Khu vực hiển thị đồ thị -->
-            <div class="graph-section">
-                <h2>Biểu Diễn Đồ Thị</h2>
-                <div class="canvas-container">
-                    <canvas id="graph-canvas"></canvas>
-                </div>
-            </div>
-
-            <!-- 2. Khu vực hiển thị thứ tự duyệt -->
-            <div class="traversal-section">
-                <label>Thứ tự duyệt:</label>
-                <div id="traversal-output" class="traversal-box">
-                    <span class="placeholder-text">Chưa có dữ liệu. Nhấn Chạy DFS hoặc BFS để xem kết quả...</span>
-                </div>
-            </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vertex-count">Số lượng đỉnh (V)</label>
+            <input type="number" id="vertex-count" min="1" max="500" step="1" value="6" placeholder="Ví dụ: 6">
+          </div>
+          <div class="form-group">
+            <label for="start-vertex">Đỉnh bắt đầu</label>
+            <input type="number" id="start-vertex" min="0" max="499" step="1" value="0" placeholder="Ví dụ: 0">
+          </div>
         </div>
-    </div>
-<script src="./js/app.js"></script>
+
+        <div class="form-group">
+          <label>Loại đồ thị</label>
+          <div class="segmented" role="radiogroup" aria-label="Loại đồ thị">
+            <button type="button" class="seg-btn is-active" id="mode-undirected" data-directed="false" role="radio" aria-checked="true">
+              Vô hướng
+            </button>
+            <button type="button" class="seg-btn" id="mode-directed" data-directed="true" role="radio" aria-checked="false">
+              Có hướng
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="edge-list">Danh sách cạnh (u v)</label>
+            <select id="index-base" class="compact-select" aria-label="Kiểu đánh số đỉnh">
+              <option value="0" selected>0-based (0..V-1)</option>
+              <option value="1">1-based (1..V)</option>
+            </select>
+          </div>
+          <textarea id="edge-list" spellcheck="false" placeholder="Mỗi dòng gồm 2 đỉnh, ví dụ:&#10;0 1&#10;0 2&#10;1 3">0 1
+0 2
+1 3
+1 4
+2 5</textarea>
+          <div class="hint" id="input-hint">Mỗi dòng nhập 2 đỉnh cách nhau bởi dấu cách hoặc dấu phẩy.</div>
+        </div>
+
+        <div class="utility-row">
+          <div class="sample-control">
+            <select id="sample-select" aria-label="Chọn đồ thị mẫu">
+              <option value="tree">Mẫu: Cây 6 đỉnh</option>
+              <option value="cycle">Mẫu: Có chu trình (7 đỉnh)</option>
+              <option value="disconnected">Mẫu: Không liên thông (7 đỉnh)</option>
+              <option value="directed">Mẫu: Có hướng (6 đỉnh)</option>
+            </select>
+            <button type="button" id="btn-sample" class="btn-secondary">Tải mẫu</button>
+          </div>
+          <button type="button" id="btn-clear" class="btn-ghost" title="Xóa danh sách cạnh và kết quả">Xóa</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="algo-section">
+          <h3 class="section-label">Thuật toán duyệt</h3>
+          <div class="algo-buttons">
+            <button type="button" class="btn-dfs" id="btn-dfs">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Chạy DFS</span>
+            </button>
+            <button type="button" class="btn-bfs" id="btn-bfs">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="btn-label">Chạy BFS</span>
+            </button>
+          </div>
+          <button type="button" class="btn-reset" id="btn-reset">Reset trạng thái duyệt</button>
+        </div>
+      </aside>
+
+      <!-- Right Main Area: Visualization & Results -->
+      <div class="content-column">
+        <section class="panel viz-panel" aria-label="Biểu diễn đồ thị">
+          <div class="panel-header viz-header">
+            <div>
+              <h2>Biểu diễn đồ thị</h2>
+              <p class="panel-sub" id="viz-subtitle">Xem trước cấu trúc đồ thị. Nhấn Chạy DFS hoặc BFS để gửi lên C++ Backend.</p>
+            </div>
+            <div class="legend" aria-label="Chú thích màu sắc">
+              <span class="legend-item"><span class="swatch swatch-unvisited"></span>Chưa thăm</span>
+              <span class="legend-item"><span class="swatch swatch-current"></span>Đang duyệt</span>
+              <span class="legend-item"><span class="swatch swatch-dfs"></span>DFS</span>
+              <span class="legend-item"><span class="swatch swatch-bfs"></span>BFS</span>
+            </div>
+          </div>
+
+          <div class="canvas-container" id="canvas-container">
+            <canvas id="graph-canvas"></canvas>
+            <div class="canvas-empty" id="canvas-empty" hidden>Nhập số đỉnh hợp lệ để hiển thị đồ thị</div>
+          </div>
+
+          <div class="anim-bar" id="anim-bar">
+            <div class="anim-controls">
+              <button type="button" id="btn-step-prev" class="icon-btn" title="Bước trước" disabled aria-label="Bước trước">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button type="button" id="btn-play-pause" class="icon-btn icon-btn-primary" title="Phát / Tạm dừng" disabled aria-label="Phát hoặc tạm dừng">
+                <svg id="icon-play" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="icon-pause" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" hidden><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button type="button" id="btn-step-next" class="icon-btn" title="Bước tiếp" disabled aria-label="Bước tiếp">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+            <div class="anim-progress-wrap">
+              <span id="step-indicator" class="step-indicator">Bước 0 / 0</span>
+              <input type="range" id="step-slider" min="0" max="0" value="0" disabled aria-label="Vị trí bước animation">
+            </div>
+            <label class="speed-control">
+              <span>Tốc độ</span>
+              <select id="anim-speed" aria-label="Tốc độ animation">
+                <option value="850">0.5×</option>
+                <option value="500" selected>1×</option>
+                <option value="300">1.5×</option>
+                <option value="160">2×</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel results-panel" aria-label="Kết quả duyệt đồ thị">
+          <div class="panel-header">
+            <h2>Kết quả thực thi</h2>
+            <span id="run-badge" class="meta-pill">Chưa chạy</span>
+          </div>
+
+          <div id="alert-box" class="alert-box" role="alert" hidden></div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Thuật toán</span>
+              <span class="metric-value" id="metric-algo">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Đỉnh bắt đầu</span>
+              <span class="metric-value" id="metric-start">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Đỉnh đã thăm</span>
+              <span class="metric-value" id="metric-visited">—</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Thực thi bởi</span>
+              <span class="metric-value" id="metric-engine">—</span>
+            </div>
+          </div>
+
+          <div class="result-block">
+            <div class="result-block-title">Thứ tự duyệt</div>
+            <div id="traversal-order" class="order-strip">
+              <span class="placeholder-text">Chưa có dữ liệu. Nhấn <strong>Chạy DFS</strong> hoặc <strong>Chạy BFS</strong> để thực thi trên C++ Backend.</span>
+            </div>
+          </div>
+
+          <div class="result-block">
+            <div class="result-block-title">Chi tiết từng đỉnh (Parent &amp; Depth)</div>
+            <div class="table-wrap">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th>Đỉnh</th>
+                    <th>Trạng thái</th>
+                    <th>Parent</th>
+                    <th>Depth</th>
+                    <th>Thứ tự</th>
+                  </tr>
+                </thead>
+                <tbody id="details-tbody">
+                  <tr>
+                    <td colspan="5" class="table-empty">Chưa có kết quả traversal.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/app.js"></script>
 </body>
 </html>
